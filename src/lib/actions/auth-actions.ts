@@ -50,8 +50,9 @@ export const signUp = async ({
 }: SignUpProps) => {
   try {
     await ensureDb();
-    // Only customer/vendor may self-register; the DB hook re-enforces this.
-    const safeRole = role === "vendor" ? "vendor" : "customer";
+    // Only user/seller may self-register; the DB hook re-enforces this.
+    // (Legacy vendor/customer values are mapped for older callers.)
+    const safeRole = role === "seller" || role === "vendor" ? "seller" : "user";
     const userData = await auth.api.signUpEmail({
       body: {
         name,
@@ -60,7 +61,7 @@ export const signUp = async ({
         image: image || undefined,
         role: safeRole,
         businessName:
-          safeRole === "vendor" ? businessName?.trim() || undefined : undefined,
+          safeRole === "seller" ? businessName?.trim() || undefined : undefined,
         callbackURL: "/dashboard",
       },
     });

@@ -1,12 +1,15 @@
+// biome-ignore-all lint/correctness/useExhaustiveDependencies: avatar reset effect intentionally keyed on url/email
 "use client";
 
 import { Menu as MenuIcon, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { dashboardPathForRole } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { type NavUser, PUBLIC_NAV_LINKS } from "./nav-items";
+import { useNavUser } from "./useNavUser";
 
 type MobileNavMenuProps = {
   initialUser: NavUser | null;
@@ -17,13 +20,14 @@ export default function MobileNavMenu({
   initialUser,
   dashboardPath,
 }: MobileNavMenuProps) {
-  // SSR-managed identity (see DesktopUserMenu): server prop only, never
-  // the client session hook — keeps the mobile avatar/name in sync with
-  // the server-rendered Navbar.
-  const user = initialUser;
+  // Server prop is first-paint identity; live session keeps it in sync
+  // immediately after authentication changes (see useNavUser).
+  const user = useNavUser(initialUser);
+  const dashboard = user ? dashboardPathForRole(user.role) : dashboardPath;
   const avatarSrc =
     user?.image && /^https?:\/\//i.test(user.image) ? user.image : null;
   const [imgError, setImgError] = useState(false);
+  useEffect(() => setImgError(false), [avatarSrc, user?.email]);
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const router = useRouter();
@@ -93,7 +97,7 @@ export default function MobileNavMenu({
                   </span>
                 </div>
                 <Link
-                  href={dashboardPath}
+                  href={dashboard}
                   onClick={() => setMobileOpen(false)}
                   className="rounded-lg px-3 py-2 hover:bg-muted"
                 >

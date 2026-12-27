@@ -1,3 +1,4 @@
+// biome-ignore-all lint/correctness/useExhaustiveDependencies: avatar reset effect intentionally keyed on url/email
 "use client";
 
 import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react";
@@ -5,8 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { dashboardPathForRole } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import type { NavUser } from "./nav-items";
+import { useNavUser } from "./useNavUser";
 
 type DesktopUserMenuProps = {
   initialUser: NavUser | null;
@@ -17,17 +20,17 @@ export default function DesktopUserMenu({
   initialUser,
   dashboardPath,
 }: DesktopUserMenuProps) {
-  // SSR-managed identity: `initialUser` is resolved on the server in
-  // Navbar (fresh DB session, cache disabled) and passed in as a prop.
-  // The client session hook is intentionally NOT used for identity here —
-  // a pending/stale client session previously overrode the server avatar
-  // and left the dropdown with a broken or missing profile image.
-  const user = initialUser;
+  // Server prop is first-paint identity; live session (useNavUser) keeps
+  // the dropdown in sync immediately after login/logout/profile changes.
+  const user = useNavUser(initialUser);
+  const dashboard = user ? dashboardPathForRole(user.role) : dashboardPath;
   // Only real http(s) URLs can be a persisted avatar; anything else
   // (blob:, relative paths, stale junk) falls back to initials.
   const avatarSrc =
     user?.image && /^https?:\/\//i.test(user.image) ? user.image : null;
   const [imgError, setImgError] = useState(false);
+  // A broken image for one user/URL must not poison the next identity.
+  useEffect(() => setImgError(false), [avatarSrc, user?.email]);
 
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -132,7 +135,7 @@ export default function DesktopUserMenu({
             </span>
           </div>
           <Link
-            href={dashboardPath}
+            href={dashboard}
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"
           >

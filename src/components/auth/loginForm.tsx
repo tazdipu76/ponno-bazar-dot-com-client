@@ -14,15 +14,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-
-import {
-  getCurrentUser,
-  signIn,
-  signInSocial,
-} from "@/lib/actions/auth-actions";
-
 import { dashboardPathForRole } from "@/lib/api";
-import { getTokenFromClient } from "@/lib/getTokenClient";
+import { authClient } from "@/lib/auth-client";
 
 const LoginForm = () => {
   const router = useRouter();
@@ -37,14 +30,18 @@ const LoginForm = () => {
       : "",
   );
 
-  // Social Authentication
+  // Social Authentication (client SDK redirects to the provider, then
+  // back to /dashboard with a fresh session — navbar updates from it).
   const handleSocialAuth = async (provider: "google" | "github") => {
     setIsLoading(true);
     setError("");
 
     try {
-      const url = await signInSocial(provider);
-      window.location.assign(url);
+      const { error } = await authClient.signIn.social({
+        provider,
+        callbackURL: "/dashboard",
+      });
+      if (error) throw new Error(error.message || "Social login failed.");
     } catch (err) {
       const message = `Authentication error: ${
         err instanceof Error ? err.message : "Unknown error"
@@ -64,22 +61,25 @@ const LoginForm = () => {
     setIsLoading(true);
 
     try {
-      const res = await signIn({ email, password });
+      // Client SDK posts to the auth route handler, which sets the session
+      // cookies and updates the client session atom (navbar syncs at once).
+      const { data, error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        rememberMe: true,
+      });
 
-      if (!res?.user) {
-        setError("Invalid email or password.");
-        toast.error("Invalid email or password.");
+      if (error || !data?.user) {
+        const message = error?.message || "Invalid email or password.";
+        setError(message);
+        toast.error(message);
         return;
       }
 
-      // Session cookie is authoritative; JWT is fetched lazily.
-      await getTokenFromClient().catch(() => undefined);
-
       toast.success("Logged in successfully.");
 
-      const current = await getCurrentUser().catch(() => null);
       const explicitCallback = searchParams.get("callbackUrl");
-      const target = explicitCallback || dashboardPathForRole(current?.role);
+      const target = explicitCallback || dashboardPathForRole(data.user.role);
 
       router.replace(target);
       router.refresh();

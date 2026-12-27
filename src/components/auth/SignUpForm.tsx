@@ -10,8 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { signInSocial, signUp } from "@/lib/actions/auth-actions";
 import { apiFetch, dashboardPathForRole } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { isValidImageUrl, prepareImageForUpload } from "@/lib/upload-imgbb";
 
 type SignUpFormData = {
@@ -111,8 +111,11 @@ const SignUpForm = () => {
     setFormData((prev) => ({ ...prev, error: "", isLoading: true }));
 
     try {
-      const url = await signInSocial(provider);
-      window.location.assign(url);
+      const { error } = await authClient.signIn.social({
+        provider,
+        callbackURL: "/dashboard",
+      });
+      if (error) throw new Error(error.message || "Social sign up failed.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Sign up failed.";
       setFormData((prev) => ({ ...prev, error: message, isLoading: false }));
@@ -182,22 +185,28 @@ const SignUpForm = () => {
     }
 
     try {
-      const res = await signUp({
+      // Client SDK → auth route handler sets the session cookie and updates
+      // the client session atom, so the navbar syncs immediately. Role is
+      // re-enforced by the server DB hook (user/seller only).
+      const { data: res, error } = await authClient.signUp.email({
         name: trimmedName,
         email: trimmedEmail,
         password: formData.password,
         role: formData.role,
         businessName:
-          formData.role === "seller" ? formData.businessName : undefined,
+          formData.role === "seller"
+            ? formData.businessName.trim() || undefined
+            : undefined,
       });
 
-      if (!res?.user) {
+      if (error || !res?.user) {
+        const message = error?.message || "Failed to create an account.";
         setFormData((prev) => ({
           ...prev,
-          error: "Failed to create an account.",
+          error: message,
           isLoading: false,
         }));
-        toast.error("Failed to create an account.");
+        toast.error(message);
         return;
       }
 
