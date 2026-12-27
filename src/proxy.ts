@@ -35,7 +35,12 @@ export const proxy = async (request: NextRequest) => {
     return NextResponse.redirect(new URL("/login?blocked=1", request.url));
   }
 
-  const role = user.role || "customer";
+  const role =
+    user.role === "vendor"
+      ? "seller"
+      : user.role === "customer"
+        ? "user"
+        : user.role || "user";
   const { pathname } = request.nextUrl;
 
   const legacyCustomer = pathname === "/dashboard"; // convenience redirect
@@ -46,14 +51,19 @@ export const proxy = async (request: NextRequest) => {
 
   const required = pathname.startsWith("/dashboard/admin")
     ? "admin"
-    : pathname.startsWith("/dashboard/vendor")
-      ? "vendor"
-      : pathname.startsWith("/dashboard/customer")
-        ? "customer"
-        : null;
+    : pathname.startsWith("/dashboard/seller")
+      ? "seller"
+      : pathname.startsWith("/dashboard/user")
+        ? "user"
+        : pathname.startsWith("/dashboard/vendor")
+          ? "seller"
+          : pathname.startsWith("/dashboard/customer")
+            ? "user"
+            : null;
 
-  // Every role stays in its own dashboard area (no Admin cross-role bypass).
-  if (required && required !== role) {
+  // Sellers can also use the buyer area (they can buy) — only bounce mismatches otherwise.
+  const sellerInUserArea = role === "seller" && required === "user";
+  if (required && required !== role && !sellerInUserArea) {
     return NextResponse.redirect(
       new URL(dashboardPathForRole(role), request.url),
     );
@@ -65,10 +75,8 @@ export const config = {
     "/profile",
     "/dashboard",
     "/dashboard/:path*",
-    // Guard item detail (one or more segments, so public /menu list stays
-    // public) and payment pages so unauthenticated/blocked users are
-    // bounced to login before they can reach protected APIs.
-    "/menu/:path+",
+    // Payment pages only — listing detail stays public for browsing.
+    "/become-seller",
     "/payment/:path*",
   ],
 };

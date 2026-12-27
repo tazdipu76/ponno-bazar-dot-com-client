@@ -3,8 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 
 import "./globals.css";
-import Navbar from "@/components/shared/header/Navbar";
+import AiAssistant from "@/components/AiAssistant";
 import Footer from "@/components/shared/footer/Footer";
+import Navbar from "@/components/shared/header/Navbar";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({
@@ -13,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PizzaHub — Hot & Fresh Pizza Delivered to Your Door",
+  title: "Ponno-Bazar.com — Community Buy & Sell Marketplace",
   description:
-    "PizzaHub is a pizza ordering & delivery marketplace. Browse classic, vegetarian, meat-lovers and gourmet pizzas from local vendors and order in minutes.",
+    "Ponno-Bazar.com is a community marketplace to buy and sell products from verified sellers across Bangladesh, with secure Stripe payments.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <AiAssistant />
         <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
       </body>
     </html>

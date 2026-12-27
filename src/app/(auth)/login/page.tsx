@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import LoginForm from "@/components/auth/loginForm";
 
 export const metadata: Metadata = {
-  title: "PizzaHub | Login",
+  title: "Ponno-Bazar.com | Login",
   description:
-    "Sign in to PizzaHub to order hot & fresh pizza, track deliveries, and manage your orders.",
+    "Sign in to Ponno-Bazar.com to buy, sell, track orders, and manage your marketplace account.",
 };
 
 const LoginPage = () => {

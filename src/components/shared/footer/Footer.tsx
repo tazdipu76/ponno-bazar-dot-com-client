@@ -1,4 +1,6 @@
-import { Mail, MapPin, Phone, Pizza } from "lucide-react";
+"use client";
+
+import { Mail, MapPin, Phone, Store } from "lucide-react";
 import Link from "next/link";
 import {
   FaFacebookF,
@@ -8,22 +10,23 @@ import {
 } from "react-icons/fa6";
 
 export default function Footer() {
+  const year = new Date().getFullYear();
   return (
     <footer className="border-t bg-card">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-5 lg:px-8">
         <div>
           <Link
             href="/"
             className="flex items-center gap-2 text-xl font-extrabold"
           >
             <span className="bg-brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-white">
-              <Pizza className="h-5 w-5" />
+              <Store className="h-5 w-5" />
             </span>
-            Pizza<span className="text-primary">Hub</span>
+            Ponno<span className="text-primary">-Bazar.com</span>
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">
-            Hot &amp; fresh pizza from local kitchens, delivered to your door.
-            Order in minutes, track your pizza, enjoy every slice.
+            A community buy &amp; sell marketplace. Verified sellers, moderated
+            listings, secure payments.
           </p>
           <div className="mt-4 flex gap-2">
             {[
@@ -57,7 +60,6 @@ export default function Footer() {
             ))}
           </div>
         </div>
-
         <div>
           <h3 className="font-bold">Explore</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -67,29 +69,27 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/menu" className="hover:text-primary">
-                Browse Menu
+              <Link href="/listings" className="hover:text-primary">
+                Browse Listings
               </Link>
             </li>
             <li>
-              <Link
-                href="/menu?category=Classic%20Pizzas"
-                className="hover:text-primary"
-              >
-                Classic Pizzas
+              <Link href="/categories" className="hover:text-primary">
+                Categories
               </Link>
             </li>
             <li>
-              <Link
-                href="/menu?category=Specialty%20/%20Gourmet%20Pizzas"
-                className="hover:text-primary"
-              >
-                Gourmet Pizzas
+              <Link href="/about" className="hover:text-primary">
+                About Us
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-primary">
+                Contact
               </Link>
             </li>
           </ul>
         </div>
-
         <div>
           <h3 className="font-bold">Account</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -104,18 +104,42 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/dashboard/customer" className="hover:text-primary">
-                Customer Dashboard
+              <Link href="/become-seller" className="hover:text-primary">
+                Become a Seller
               </Link>
             </li>
             <li>
-              <Link href="/dashboard/vendor" className="hover:text-primary">
-                Vendor Dashboard
+              <Link href="/dashboard/user" className="hover:text-primary">
+                Buyer Dashboard
+              </Link>
+            </li>
+            <li>
+              <Link href="/dashboard/seller" className="hover:text-primary">
+                Seller Dashboard
               </Link>
             </li>
           </ul>
         </div>
-
+        <div>
+          <h3 className="font-bold">Company</h3>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li>
+              <Link href="/about" className="hover:text-primary">
+                About Us
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className="hover:text-primary">
+                Contact
+              </Link>
+            </li>
+            <li>
+              <span>
+                Terms: buy &amp; sell responsibly; listings are moderated.
+              </span>
+            </li>
+          </ul>
+        </div>
         <div>
           <h3 className="font-bold">Contact</h3>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
@@ -126,13 +150,31 @@ export default function Footer() {
               <Phone className="h-4 w-4 shrink-0" /> +880 1234-567890
             </li>
             <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 shrink-0" /> hello@pizzahub.example
+              <Mail className="h-4 w-4 shrink-0" /> support@ponno-bazar.example
             </li>
           </ul>
+          <p className="mt-4 text-sm font-semibold">Newsletter</p>
+          <form
+            className="mt-2 flex gap-2"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <input
+              type="email"
+              required
+              placeholder="Email for deals"
+              className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-3 text-sm"
+            />
+            <button
+              type="submit"
+              className="h-9 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground"
+            >
+              Join
+            </button>
+          </form>
         </div>
       </div>
       <div className="border-t py-4 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} PizzaHub. All rights reserved.
+        © {year} Ponno-Bazar.com. All rights reserved.
       </div>
     </footer>
   );

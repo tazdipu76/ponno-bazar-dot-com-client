@@ -5,9 +5,9 @@ import SignUpForm from "@/components/auth/SignUpForm";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "PizzaHub | Sign Up",
+  title: "Ponno-Bazar.com | Sign Up",
   description:
-    "Create your PizzaHub account to order hot & fresh pizza or register your restaurant as a vendor.",
+    "Create your Ponno-Bazar.com account to buy products or register to sell on Ponno-Bazar.com.",
 };
 
 const SignUpPage = () => {
@@ -22,7 +22,7 @@ const SignUpPage = () => {
           Create Your Account
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Join PizzaHub to order fresh pizzas or manage your restaurant menu.
+          Join Ponno-Bazar.com to buy products or sell as a verified seller.
         </p>
       </div>
 

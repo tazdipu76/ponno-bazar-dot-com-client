@@ -3,75 +3,82 @@ import { getTokenFromClient } from "./getTokenClient";
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-export const CATEGORIES = [
-  "Classic Pizzas",
-  "Vegetarian Pizzas",
-  "Meat Lovers",
-  "Specialty / Gourmet Pizzas",
-  "Sides & Appetizers",
-  "Beverages & Desserts",
+export const MARKETPLACE_CATEGORIES = [
+  "Electronics",
+  "Furniture",
+  "Vehicles",
+  "Books",
+  "Fashion",
+  "Home Appliances",
 ] as const;
+export const LISTING_CONDITIONS = [
+  "new",
+  "like-new",
+  "used",
+  "refurbished",
+] as const;
+export type Role = "user" | "seller" | "admin";
 
-export type Role = "customer" | "vendor" | "admin";
-
+export interface Category {
+  _id: string;
+  name: string;
+  description?: string;
+  image?: string | null;
+  isActive?: boolean;
+  createdAt?: string;
+}
+export interface Listing {
+  _id: string;
+  title: string;
+  description: string;
+  images: string[];
+  price: number;
+  categoryId: string;
+  categoryName?: string;
+  condition: string;
+  location: string;
+  sellerId: string;
+  sellerName?: string;
+  status: string;
+  isActive?: boolean;
+  isFeatured?: boolean;
+  views?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
 export interface SessionUser {
   id: string;
   name: string;
   email: string;
   image?: string | null;
   role?: string;
-  businessName?: string;
-  subscriptionPlan?: string;
-  subscriptionExpiresAt?: string | Date | null;
+  sellerStatus?: string | null;
+  businessName?: string | null;
+  businessDescription?: string | null;
+  phone?: string | null;
+  address?: string | null;
   isBlocked?: boolean;
+  isBanned?: boolean;
+  wishlist?: string[];
 }
-
-export interface VendorInfo {
-  id: string;
-  name?: string;
-  businessName?: string;
-  image?: string;
-  isPremium?: boolean;
-  email?: string;
-}
-
-export interface MenuItem {
-  _id: string;
-  vendorId: string;
-  itemName: string;
-  category: string;
-  description: string;
-  price: number;
-  location: string;
-  images: string[];
-  status: "pending" | "approved" | "rejected";
-  isActive?: boolean;
-  isVendorPremium?: boolean;
-  vendorName?: string;
-  vendorPlan?: string;
-  vendor?: VendorInfo | null;
-  createdAt?: string;
-}
-
 export interface Order {
   _id: string;
-  itemId: string;
-  itemName?: string;
-  itemImage?: string;
-  unitPrice?: number;
-  vendorId: string;
-  customerId: string;
-  customerName?: string;
-  customerEmail?: string;
-  deliveryDate: string;
-  deliveryAddress: string;
-  message?: string;
-  status: "pending" | "accepted" | "rejected" | "cancelled";
+  listingId: string;
+  listingTitle?: string;
+  listingPrice?: number;
+  amount: number;
+  sellerId: string;
+  buyerId: string;
+  buyerName?: string;
+  buyerEmail?: string;
+  shippingAddress?: string;
+  status: string;
+  paymentStatus: string;
   createdAt?: string;
 }
-
 export interface Paginated<T> {
-  items: T[];
+  listings?: T[];
+  items?: T[];
   total: number;
   page: number;
   limit: number;
@@ -92,32 +99,101 @@ export async function apiFetch<T>(
     init.body &&
     typeof init.body === "string" &&
     !headers.has("Content-Type")
-  ) {
+  )
     headers.set("Content-Type", "application/json");
-  }
   const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
   const data = (await res.json().catch(() => null)) as T & {
     error?: string;
     message?: string;
   };
-  if (!res.ok) {
+  if (!res.ok)
     throw new Error(
       data?.error || data?.message || `Request failed (${res.status})`,
     );
-  }
   return data;
 }
-
 export const jsonInit = (method: string, body: unknown): RequestInit => ({
   method,
   body: JSON.stringify(body),
 });
-
 export function dashboardPathForRole(role?: string | null): string {
   if (role === "admin") return "/dashboard/admin";
-  if (role === "vendor") return "/dashboard/vendor";
-  return "/dashboard/customer";
+  if (role === "seller" || role === "vendor") return "/dashboard/seller";
+  return "/dashboard/user";
 }
-
+export const formatBDT = (n: number) =>
+  `৳${Number(n || 0).toLocaleString("en-IN")}`;
 export const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80";
+  "https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=900&q=80";
+
+export interface AdminOverview {
+  totalUsers: number;
+  totalSellers: number;
+  pendingSellers: number;
+  approvedSellers: number;
+  totalListings: number;
+  totalOrders: number;
+  totalRevenue: number;
+  monthlyOrders: { _id: string; count: number }[];
+  monthlyListings: { _id: string; count: number }[];
+  listingStatus: { _id: string; count: number }[];
+}
+export interface SellerStats {
+  totalListings: number;
+  activeListings: number;
+  pendingListings: number;
+  soldListings: number;
+  totalOrders: number;
+  totalRevenue: number;
+  pendingShipments: number;
+}
+export interface UserAnalytics {
+  totalOrders: number;
+  totalSpent: number;
+  wishlistCount: number;
+  recentOrders: Order[];
+  recentReviews: ReviewRecord[];
+}
+export interface AdminUser {
+  _id: string;
+  name?: string;
+  email?: string;
+  role?: string;
+  sellerStatus?: string | null;
+  businessName?: string | null;
+  isBlocked?: boolean;
+  isBanned?: boolean;
+}
+export interface SellerApplication {
+  _id: string;
+  userId: string;
+  userName?: string;
+  userEmail?: string;
+  businessName: string;
+  businessDescription: string;
+  nidOrDocument?: string | null;
+  status: string;
+}
+export interface PaymentRecord {
+  _id: string;
+  orderId: string;
+  transactionId?: string;
+  amount: number;
+  method?: string;
+  status: string;
+  buyer?: string;
+}
+export interface ReviewRecord {
+  _id: string;
+  reviewerName?: string;
+  rating: number;
+  comment?: string;
+  orderId?: string;
+}
+export interface OrderDetail {
+  order: Order & { _id: string };
+  seller?: { name?: string; email?: string } | null;
+  review?: ReviewRecord | null;
+  payment?: PaymentRecord | null;
+  listing?: Listing | null;
+}

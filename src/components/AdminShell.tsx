@@ -25,25 +25,17 @@ interface AdminLink {
 
 const LINKS: AdminLink[] = [
   { href: "/dashboard/admin", label: "Overview", icon: LayoutGrid },
-  { href: "/dashboard/admin/users", label: "All Users", icon: Users },
-  { href: "/dashboard/admin/vendors", label: "All Vendors", icon: Store },
+  { href: "/dashboard/admin/users", label: "Users", icon: Users },
+  { href: "/dashboard/admin/sellers", label: "Sellers", icon: Store },
+  { href: "/dashboard/admin/listings", label: "Listings", icon: CircleCheck },
+  { href: "/dashboard/admin/categories", label: "Categories", icon: Pizza },
+  { href: "/dashboard/admin/orders", label: "Orders", icon: Clock3 },
   {
-    href: "/dashboard/admin/customers",
-    label: "All Customers",
-    icon: ShoppingBag,
-  },
-  {
-    href: "/dashboard/admin/approvals",
-    label: "Pizza Approvals",
-    icon: CircleCheck,
-  },
-  { href: "/dashboard/admin/pizzas", label: "All Pizzas", icon: Pizza },
-  { href: "/dashboard/admin/orders", label: "All Orders", icon: Clock3 },
-  {
-    href: "/dashboard/admin/payments",
-    label: "Payment Records",
+    href: "/dashboard/admin/transactions",
+    label: "Transactions",
     icon: ShieldCheck,
   },
+  { href: "/dashboard/admin/reviews", label: "Reviews", icon: ShoppingBag },
   { href: "/profile", label: "Settings", icon: Settings },
 ];
 

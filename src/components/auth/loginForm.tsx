@@ -104,7 +104,7 @@ const LoginForm = () => {
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Login to PizzaHub
+          Login to Ponno-Bazar.com
         </h1>
 
         <p className="mt-1.5 text-sm text-muted-foreground">

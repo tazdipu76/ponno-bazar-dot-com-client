@@ -7,5 +7,8 @@ export type NavUser = {
 
 export const PUBLIC_NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/menu", label: "Browse Menu" },
+  { href: "/listings", label: "Browse Listings" },
+  { href: "/categories", label: "Categories" },
+  { href: "/about", label: "About Us" },
+  { href: "/contact", label: "Contact" },
 ] as const;

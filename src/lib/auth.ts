@@ -19,6 +19,9 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 // moderation fields are managed by Express / MongoDB only).
 const PROTECTED_USER_FIELDS = [
   "role",
+  "sellerStatus",
+  "isBanned",
+  "wishlist",
   "isBlocked",
   "subscriptionPlan",
   "subscriptionExpiresAt",
@@ -85,7 +88,7 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
-        defaultValue: "customer",
+        defaultValue: "user",
         input: true,
       },
       businessName: {
@@ -93,6 +96,17 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
+      businessDescription: { type: "string", required: false, input: true },
+      sellerStatus: { type: "string", required: false, input: false },
+      isBanned: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+      phone: { type: "string", required: false, input: true },
+      address: { type: "string", required: false, input: true },
+      wishlist: { type: "string[]", required: false, input: false },
       isBlocked: {
         type: "boolean",
         required: false,
@@ -132,10 +146,18 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (user) => {
-          // Public signup may only ever create customers or vendors.
-          // Admins are promoted manually in MongoDB.
-          const role = user.role === "vendor" ? "vendor" : "customer";
-          return { data: { ...user, role, isBlocked: false } };
+          // Public signup: Buy (user) or Sell (seller, pending). Admins promoted in MongoDB.
+          const rawRole = (user as { role?: unknown }).role;
+          const role =
+            rawRole === "seller" || rawRole === "vendor" ? "seller" : "user";
+          return {
+            data: {
+              ...user,
+              role,
+              sellerStatus: role === "seller" ? "pending" : null,
+              isBlocked: false,
+            },
+          };
         },
       },
       update: {

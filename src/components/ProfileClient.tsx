@@ -15,7 +15,11 @@ export interface ProfileUser {
   email?: string;
   image?: string | null;
   role?: string;
+  sellerStatus?: string | null;
   businessName?: string;
+  businessDescription?: string | null;
+  phone?: string | null;
+  address?: string | null;
 }
 
 interface ProfileClientProps {
@@ -28,6 +32,13 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
   const [businessName, setBusinessName] = useState(
     initialUser.businessName || "",
   );
+  const [businessDescription, setBusinessDescription] = useState(
+    initialUser.businessDescription || "",
+  );
+  const [phone, setPhone] = useState(initialUser.phone || "");
+  const [address, setAddress] = useState(initialUser.address || "");
+  const isSeller =
+    initialUser.role === "seller" || initialUser.role === "vendor";
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [preview, setPreview] = useState(initialUser.image || "");
   const [saving, setSaving] = useState(false);
@@ -66,9 +77,14 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          ...(initialUser.role === "vendor"
-            ? { businessName: businessName.trim() }
+          ...(isSeller
+            ? {
+                businessName: businessName.trim(),
+                businessDescription: businessDescription.trim(),
+              }
             : {}),
+          phone: phone.trim() || null,
+          address: address.trim() || null,
           ...(imageUrl !== undefined ? { image: imageUrl } : {}),
         }),
       });
@@ -76,8 +92,7 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
       await updateUser({
         name: name.trim(),
         image: imageUrl,
-        businessName:
-          initialUser.role === "vendor" ? businessName.trim() : undefined,
+        businessName: isSeller ? businessName.trim() : undefined,
       });
 
       toast.success("Profile updated");
@@ -144,6 +159,7 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
                   strokeLinejoin="round"
                   className="h-4 w-4"
                 >
+                  <title>Change profile photo</title>
                   <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
                   <circle cx="12" cy="13" r="3" />
                 </svg>
@@ -221,11 +237,7 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
 
         {/* Form Fields Grid */}
         <div className="grid gap-5 sm:grid-cols-2">
-          <div
-            className={`space-y-2 ${
-              initialUser.role === "vendor" ? "" : "sm:col-span-2"
-            }`}
-          >
+          <div className={`space-y-2 ${isSeller ? "" : "sm:col-span-2"}`}>
             <Label
               htmlFor="name"
               className="text-sm font-medium text-foreground"
@@ -243,24 +255,71 @@ export default function ProfileClient({ initialUser }: ProfileClientProps) {
             />
           </div>
 
-          {initialUser.role === "vendor" && (
-            <div className="space-y-2">
-              <Label
-                htmlFor="businessName"
-                className="text-sm font-medium text-foreground"
-              >
-                Restaurant / Business Name
-              </Label>
-              <Input
-                id="businessName"
-                value={businessName}
-                onChange={(e) => setBusinessName(e.target.value)}
-                maxLength={120}
-                placeholder="e.g. PizzaHub Dhanmondi"
-                className="h-11 rounded-xl border-input bg-background px-3.5 text-sm transition-all focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            </div>
+          {isSeller && (
+            <>
+              <div className="space-y-2">
+                <Label
+                  htmlFor="businessName"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Business Name
+                </Label>
+                <Input
+                  id="businessName"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  maxLength={120}
+                  placeholder="e.g. Rahman Electronics"
+                  className="h-11 rounded-xl border-input bg-background px-3.5 text-sm"
+                />
+              </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label
+                  htmlFor="businessDescription"
+                  className="text-sm font-medium text-foreground"
+                >
+                  Business Description
+                </Label>
+                <Input
+                  id="businessDescription"
+                  value={businessDescription}
+                  onChange={(e) => setBusinessDescription(e.target.value)}
+                  maxLength={500}
+                  className="h-11 rounded-xl border-input bg-background px-3.5 text-sm"
+                />
+              </div>
+            </>
           )}
+          <div className="space-y-2">
+            <Label
+              htmlFor="phone"
+              className="text-sm font-medium text-foreground"
+            >
+              Phone
+            </Label>
+            <Input
+              id="phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="+880…"
+              className="h-11 rounded-xl border-input bg-background px-3.5 text-sm"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label
+              htmlFor="address"
+              className="text-sm font-medium text-foreground"
+            >
+              Address
+            </Label>
+            <Input
+              id="address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              placeholder="House, road, area, city"
+              className="h-11 rounded-xl border-input bg-background px-3.5 text-sm"
+            />
+          </div>
 
           {initialUser.email && (
             <div className="space-y-2 sm:col-span-2">

@@ -18,6 +18,18 @@ export function StatusBadge({ status }: { status: string }) {
     cancelled: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
     succeeded:
       "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
+    confirmed:
+      "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
+    shipped: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200",
+    delivered:
+      "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
+    active:
+      "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
+    sold: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200",
+    paid: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200",
+    unpaid:
+      "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200",
+    refunded: "bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
     failed: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200",
   };
   return (

@@ -19,7 +19,7 @@ type SignUpFormData = {
   email: string;
   password: string;
   confirmPassword: string;
-  role: "customer" | "vendor";
+  role: "user" | "seller";
   businessName: string;
   imageFile: File | null;
   imagePreview: string;
@@ -33,7 +33,7 @@ const INITIAL_FORM_DATA: SignUpFormData = {
   email: "",
   password: "",
   confirmPassword: "",
-  role: "customer",
+  role: "user",
   businessName: "",
   imageFile: null,
   imagePreview: "",
@@ -188,7 +188,7 @@ const SignUpForm = () => {
         password: formData.password,
         role: formData.role,
         businessName:
-          formData.role === "vendor" ? formData.businessName : undefined,
+          formData.role === "seller" ? formData.businessName : undefined,
       });
 
       if (!res?.user) {
@@ -424,18 +424,18 @@ const SignUpForm = () => {
             value={formData.role}
             disabled={formData.isLoading}
             onChange={(e) =>
-              updateField("role", e.target.value as "customer" | "vendor")
+              updateField("role", e.target.value as "user" | "seller")
             }
             className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
           >
-            <option value="customer">Customer — order pizza</option>
-            <option value="vendor">
-              Vendor — sell pizza (restaurant owner)
+            <option value="user">Buyer — buy products</option>
+            <option value="seller">
+              Seller — sell products (pending approval)
             </option>
           </select>
         </div>
 
-        {formData.role === "vendor" && (
+        {formData.role === "seller" && (
           <div className="space-y-1.5">
             <Label htmlFor="businessName" className="text-xs font-medium">
               Restaurant / Business Name

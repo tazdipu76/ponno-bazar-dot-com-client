@@ -1,246 +1,283 @@
 import {
   ArrowRight,
-  Bike,
-  ChefHat,
-  Clock3,
-  Leaf,
-  Pizza,
+  BadgeCheck,
+  CreditCard,
+  PackageCheck,
+  Search,
   ShieldCheck,
   Sparkles,
+  Star,
+  UserPlus,
 } from "lucide-react";
 import Link from "next/link";
-import MenuCard from "@/components/MenuCard";
+import ListingCard from "@/components/ListingCard";
 import Reveal from "@/components/Reveal";
 import {
   API_BASE_URL,
-  CATEGORIES,
-  type MenuItem,
+  type Category,
+  type Listing,
   type Paginated,
 } from "@/lib/api";
 
-async function getFeatured(): Promise<MenuItem[]> {
+async function getFeatured(): Promise<Listing[]> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/menu?featured=true&limit=6`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(
+      `${API_BASE_URL}/api/listings?limit=6&sort=views_desc`,
+      { next: { revalidate: 60 } },
+    );
     if (!res.ok) return [];
-    const data = (await res.json()) as Paginated<MenuItem>;
-    return data.items ?? [];
+    const d = (await res.json()) as Paginated<Listing>;
+    return (d.listings || d.items || [])
+      .filter((l) => l.isFeatured)
+      .concat((d.listings || d.items || []).filter((l) => !l.isFeatured))
+      .slice(0, 6);
+  } catch {
+    return [];
+  }
+}
+async function getCategories(): Promise<Category[]> {
+  try {
+    const r = await fetch(`${API_BASE_URL}/api/categories?limit=12`, {
+      next: { revalidate: 120 },
+    });
+    if (!r.ok) return [];
+    const d = await r.json();
+    return d.categories || [];
   } catch {
     return [];
   }
 }
 
-const categoryIcons = [Pizza, Leaf, ChefHat, Sparkles, Clock3, Bike];
-
 export default async function Home() {
-  const featured = await getFeatured();
-
+  const [featured, categories] = await Promise.all([
+    getFeatured(),
+    getCategories(),
+  ]);
+  const steps = [
+    {
+      icon: UserPlus,
+      n: "1",
+      t: "Create an account",
+      d: "Register as a buyer instantly, or apply to become a seller with your business details.",
+    },
+    {
+      icon: Search,
+      n: "2",
+      t: "Browse or list a product",
+      d: "Search approved listings by category, condition, location and price — or publish your own.",
+    },
+    {
+      icon: CreditCard,
+      n: "3",
+      t: "Complete a transaction",
+      d: "Pay securely with Stripe Checkout. We verify payment server-side before confirming your order.",
+    },
+    {
+      icon: PackageCheck,
+      n: "4",
+      t: "Receive & review",
+      d: "Seller ships, you confirm delivery, then leave a review to help the community.",
+    },
+  ];
+  const features = [
+    {
+      icon: BadgeCheck,
+      t: "Verified Sellers",
+      d: "Seller applications with business details and NID/document are reviewed by admins before approval.",
+    },
+    {
+      icon: ShieldCheck,
+      t: "Moderated Listings",
+      d: "Every listing is admin-approved before it becomes public. Pending items never appear in search.",
+    },
+    {
+      icon: CreditCard,
+      t: "Secure Payments",
+      d: "Stripe Checkout with backend session verification — we never trust browser redirects alone.",
+    },
+    {
+      icon: Star,
+      t: "Community Reviews",
+      d: "Only delivered orders can be reviewed, one review per order, so ratings stay trustworthy.",
+    },
+    {
+      icon: Sparkles,
+      t: "AI Shopping Assistant",
+      d: "Ask for real products in your budget and area. Recommendations come from live approved listings only.",
+    },
+  ];
   return (
     <div>
-      {/* Hero */}
       <section className="bg-hero-gradient">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-16 pt-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:pb-24 lg:pt-20">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              <Bike className="h-4 w-4" /> Fast local delivery
+              Community Buy &amp; Sell Marketplace
             </p>
             <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Hot &amp; Fresh Pizza{" "}
-              <span className="text-gradient">Delivered to Your Door</span>
+              Buy &amp; Sell Anything{" "}
+              <span className="text-gradient">In Your Community</span>
             </h1>
             <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-              From wood-fired classics to gourmet specialties — browse approved
-              pizzas from trusted local kitchens, pick your delivery time, and
-              enjoy every slice.
+              Ponno-Bazar.com connects verified local sellers with buyers across
+              Bangladesh. Browse moderated listings, pay securely, and trade
+              with confidence.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
-                href="/menu"
+                href="/become-seller"
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground shadow hover:opacity-90"
               >
-                Explore Pizza Menu <ArrowRight className="h-4 w-4" />
+                Start Selling <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/signup"
+                href="/listings"
                 className="inline-flex items-center rounded-xl border bg-background px-6 py-3 font-semibold hover:bg-muted"
               >
-                Create Account
+                Explore Listings
               </Link>
             </div>
-            <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 text-sm">
-              <div>
-                <dt className="text-muted-foreground">Categories</dt>
-                <dd className="text-xl font-bold">6</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Delivery</dt>
-                <dd className="text-xl font-bold">Same day</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">Plan</dt>
-                <dd className="text-xl font-bold">Free → Premium</dd>
-              </div>
-            </dl>
           </Reveal>
           <Reveal delay={0.15}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80"
-              alt="Fresh pepperoni pizza"
+              src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=1200&q=80"
+              alt="Marketplace shopping"
               className="aspect-[4/3] w-full rounded-3xl object-cover shadow-2xl"
             />
           </Reveal>
         </div>
       </section>
 
-      {/* Categories */}
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
           <h2 className="text-3xl font-extrabold tracking-tight">
-            Pizza Categories
+            Popular Categories
           </h2>
           <p className="mt-2 text-muted-foreground">
-            Six categories, one perfect pizza for every mood.
+            Loaded live from the marketplace.
           </p>
         </Reveal>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORIES.map((category, i) => {
-            const Icon = categoryIcons[i] ?? Pizza;
-            return (
-              <Reveal key={category} delay={i * 0.05}>
+          {categories.length ? (
+            categories.map((c, i) => (
+              <Reveal key={c._id} delay={i * 0.05}>
                 <Link
-                  href={`/menu?category=${encodeURIComponent(category)}`}
+                  href={`/listings?categoryId=${c._id}`}
                   className="flex items-center gap-4 rounded-2xl border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <span className="bg-brand-gradient flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white">
-                    <Icon className="h-6 w-6" />
-                  </span>
+                  {c.image ? (
+                    <span className="h-12 w-12 overflow-hidden rounded-2xl">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={c.image}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                    </span>
+                  ) : (
+                    <span className="bg-brand-gradient flex h-12 w-12 items-center justify-center rounded-2xl text-white font-bold">
+                      {c.name[0]}
+                    </span>
+                  )}
                   <span>
-                    <span className="block font-bold">{category}</span>
-                    <span className="text-sm text-muted-foreground">
-                      Browse {category.toLowerCase()}
+                    <span className="block font-bold">{c.name}</span>
+                    <span className="text-sm text-muted-foreground line-clamp-1">
+                      {c.description || `Browse ${c.name}`}
                     </span>
                   </span>
                 </Link>
               </Reveal>
-            );
-          })}
+            ))
+          ) : (
+            <p className="rounded-2xl border border-dashed bg-card p-8 text-center text-muted-foreground sm:col-span-2 lg:col-span-3">
+              Categories will appear here once an admin adds them.
+            </p>
+          )}
         </div>
       </section>
 
-      {/* Featured menu */}
       <section className="bg-secondary/60">
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Reveal>
               <h2 className="text-3xl font-extrabold tracking-tight">
-                Featured Menu Items
+                Featured Listings
               </h2>
               <p className="mt-2 text-muted-foreground">
-                Premium vendors are featured first. Only approved, active items
-                appear here.
+                Approved, live listings from verified sellers. Prices in BDT.
               </p>
             </Reveal>
             <Link
-              href="/menu"
+              href="/listings"
               className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
             >
-              View all pizzas <ArrowRight className="h-4 w-4" />
+              View all listings <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           {featured.length ? (
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((item, i) => (
                 <Reveal key={item._id} delay={i * 0.06}>
-                  <MenuCard item={item} />
+                  <ListingCard item={item} />
                 </Reveal>
               ))}
             </div>
           ) : (
             <div className="mt-8 rounded-2xl border border-dashed bg-card p-10 text-center text-muted-foreground">
-              No featured pizzas yet — vendors are firing up their ovens. Check
-              back soon or browse the full menu.
+              No featured listings yet. Approved sellers&apos; products will
+              appear here —{" "}
+              <Link
+                href="/become-seller"
+                className="font-semibold text-primary underline"
+              >
+                become the first seller
+              </Link>
+              .
             </div>
           )}
         </div>
       </section>
 
-      {/* Why PizzaHub */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <Reveal>
-          <h2 className="text-center text-3xl font-extrabold tracking-tight">
-            Why Choose PizzaHub?
-          </h2>
-        </Reveal>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {[
-            {
-              icon: ShieldCheck,
-              title: "Approved kitchens only",
-              text: "Every menu item is reviewed by an admin before it can be ordered. Pending or rejected items never reach customers.",
-            },
-            {
-              icon: Clock3,
-              title: "Your schedule, your slice",
-              text: "Choose your delivery date when you order and add special instructions for the kitchen.",
-            },
-            {
-              icon: Sparkles,
-              title: "Premium picks first",
-              text: "Premium vendors get featured placement, so the best-rated kitchens surface first on the homepage.",
-            },
-          ].map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.08}>
-              <div className="h-full rounded-2xl border bg-card p-6 shadow-sm">
-                <f.icon className="h-8 w-8 text-primary" />
-                <h3 className="mt-3 text-lg font-bold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {f.text}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
       <section className="bg-secondary/60">
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <Reveal>
             <h2 className="text-center text-3xl font-extrabold tracking-tight">
-              How PizzaHub Works
+              How Ponno-Bazar Works
             </h2>
           </Reveal>
-          <ol className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              [
-                "1",
-                "Browse & search",
-                "Filter by category or location, sort by price, and open any pizza for details.",
-              ],
-              [
-                "2",
-                "Order in seconds",
-                "Pick a delivery date, add your address and a note — no card needed to order pizza.",
-              ],
-              [
-                "3",
-                "Track your order",
-                "The vendor accepts your order; follow its status from your Customer Dashboard.",
-              ],
-            ].map(([n, t, d], i) => (
-              <Reveal key={n} delay={i * 0.08}>
+          <ol className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {steps.map((s, i) => (
+              <Reveal key={s.n} delay={i * 0.08}>
                 <li className="h-full rounded-2xl border bg-card p-6 text-center shadow-sm">
-                  <span className="bg-brand-gradient mx-auto flex h-11 w-11 items-center justify-center rounded-full text-lg font-extrabold text-white">
-                    {n}
-                  </span>
-                  <h3 className="mt-3 font-bold">{t}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{d}</p>
+                  <s.icon className="mx-auto h-8 w-8 text-primary" />
+                  <h3 className="mt-3 font-bold">{s.t}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
                 </li>
               </Reveal>
             ))}
           </ol>
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <Reveal>
+          <h2 className="text-center text-3xl font-extrabold tracking-tight">
+            Why Choose Ponno-Bazar.com?
+          </h2>
+        </Reveal>
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {features.map((f, i) => (
+            <Reveal key={f.t} delay={i * 0.08}>
+              <div className="h-full rounded-2xl border bg-card p-6 shadow-sm">
+                <f.icon className="h-8 w-8 text-primary" />
+                <h3 className="mt-3 text-lg font-bold">{f.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {f.d}
+                </p>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </section>
     </div>

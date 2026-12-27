@@ -27,14 +27,16 @@ export default function PaymentSuccessVerifier({
 
     const verify = async () => {
       try {
-        await apiFetch("/api/vendor/subscription/verify-checkout", {
+        await apiFetch("/api/payments/verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ sessionId }),
         });
         if (!cancelled) {
           setStatus("success");
-          setMessage("Payment confirmed — Premium is now active.");
+          setMessage(
+            "Payment confirmed — your order is confirmed and visible in My Orders.",
+          );
         }
       } catch (err) {
         if (!cancelled) {
@@ -42,7 +44,7 @@ export default function PaymentSuccessVerifier({
           setMessage(
             err instanceof Error
               ? err.message
-              : "Payment could not be verified. Premium was not activated.",
+              : "Payment could not be verified. Your order was not marked paid.",
           );
         }
       }
@@ -72,10 +74,10 @@ export default function PaymentSuccessVerifier({
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">{message}</p>
           <Link
-            href="/dashboard/vendor"
+            href="/dashboard/user/orders"
             className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
           >
-            Go to Vendor Dashboard
+            Go to My Orders
           </Link>
         </>
       )}
@@ -87,10 +89,10 @@ export default function PaymentSuccessVerifier({
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">{message}</p>
           <Link
-            href="/dashboard/vendor"
+            href="/dashboard/user/orders"
             className="mt-6 rounded-lg border px-5 py-2.5 text-sm font-semibold hover:bg-muted"
           >
-            Back to Vendor Dashboard
+            Back to My Orders
           </Link>
         </>
       )}

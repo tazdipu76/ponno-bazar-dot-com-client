@@ -88,7 +88,7 @@ export default function MobileNavMenu({
                       {user.name || user.email}
                     </span>
                     <span className="block text-xs capitalize text-muted-foreground">
-                      {user.role || "customer"}
+                      {user.role || "user"}
                     </span>
                   </span>
                 </div>

@@ -1,4 +1,4 @@
-import { Pizza } from "lucide-react";
+import { Store } from "lucide-react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { dashboardPathForRole } from "@/lib/api";
@@ -36,9 +36,9 @@ export default async function Navbar() {
           className="flex items-center gap-2 text-xl font-extrabold tracking-tight"
         >
           <span className="bg-brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-white">
-            <Pizza className="h-5 w-5" />
+            <Store className="h-5 w-5" />
           </span>
-          Pizza<span className="text-primary">Hub</span>
+          Ponno<span className="text-primary">-Bazar.com</span>
         </Link>
 
         <NavLinks dashboardPath={dashboard} isAuthenticated={Boolean(user)} />

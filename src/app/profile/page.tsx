@@ -41,8 +41,7 @@ export default async function ProfilePage() {
         Profile Settings
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {user.email} • Role: {user.role || "customer"} (role & subscription
-        cannot be changed here)
+        {user.email} • Role: {user.role || "user"} (role cannot be changed here)
       </p>
 
       <ProfileClient initialUser={user} />

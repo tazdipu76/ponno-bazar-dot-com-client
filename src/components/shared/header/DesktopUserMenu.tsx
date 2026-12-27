@@ -127,7 +127,7 @@ export default function DesktopUserMenu({
                 {user.email}
               </p>
               <p className="mt-1 inline-block rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium capitalize text-primary">
-                {user.role || "customer"}
+                {user.role || "user"}
               </p>
             </span>
           </div>

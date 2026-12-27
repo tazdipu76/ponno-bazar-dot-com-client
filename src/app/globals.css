@@ -82,9 +82,9 @@
   color-scheme: light;
 
   /* Brand Identity */
-  --brand: oklch(0.55 0.22 27);
-  --brand-hover: oklch(0.48 0.22 27);
-  --brand-light: oklch(0.96 0.045 27);
+  --brand: oklch(0.52 0.14 165);
+  --brand-hover: oklch(0.45 0.14 165);
+  --brand-light: oklch(0.95 0.04 165);
   --brand-accent: oklch(0.72 0.17 55);
 
   /* Background */
