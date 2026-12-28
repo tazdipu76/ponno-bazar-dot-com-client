@@ -14,6 +14,16 @@ interface Notification {
   createdAt?: string;
 }
 
+const links = [
+  { href: "/dashboard/user", label: "Overview" },
+  { href: "/dashboard/user/orders", label: "My Orders" },
+  { href: "/dashboard/user/wishlist", label: "Wishlist" },
+  { href: "/dashboard/user/reviews", label: "My Reviews" },
+  { href: "/dashboard/user/notifications", label: "Notifications" },
+  { href: "/become-seller", label: "Become a Seller" },
+  { href: "/profile", label: "Profile Settings" },
+];
+
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,7 +65,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <DashboardShell title="Notifications" subtitle="Your recent activity.">
+    <DashboardShell title="Notifications" subtitle="Your recent activity." links={links}>
       {error && (
         <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-destructive">
           {error}
@@ -127,7 +137,7 @@ export default function NotificationsPage() {
               );
             })}
           </div>
-        </div>
+        </>
       )}
     </DashboardShell>
   );
