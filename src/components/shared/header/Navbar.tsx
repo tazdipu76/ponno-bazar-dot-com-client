@@ -5,8 +5,10 @@ import { dashboardPathForRole } from "@/lib/api";
 import { auth } from "@/lib/auth"; // আপনার better-auth server instance path অনুযায়ী ঠিক করুন
 import { ensureMongoConnected } from "@/lib/mongo";
 import DesktopUserMenu from "./DesktopUserMenu";
+import HeaderSearch from "./HeaderSearch";
 import MobileNavMenu from "./MobileNavMenu";
 import NavLinks from "./NavLinks";
+import NotificationBell from "./NotificationBell";
 import type { NavUser } from "./nav-items";
 import ThemeToggle from "./ThemeToggle";
 
@@ -47,7 +49,10 @@ export default async function Navbar() {
 
         <NavLinks dashboardPath={dashboard} isAuthenticated={Boolean(user)} />
 
+        <HeaderSearch className="hidden min-w-0 flex-1 md:block lg:max-w-xs" />
+
         <div className="flex shrink-0 items-center gap-2">
+          <NotificationBell />
           <ThemeToggle />
           <DesktopUserMenu initialUser={user} dashboardPath={dashboard} />
           <MobileNavMenu initialUser={user} dashboardPath={dashboard} />
