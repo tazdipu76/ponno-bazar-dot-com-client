@@ -8,7 +8,7 @@ export default function ContactPage() {
   const [sent, setSent] = useState(false);
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-14 sm:px-6">
-      <h1 className="text-4xl font-extrabold">Contact Us</h1>
+      <h1 className="text-fluid-h1 font-extrabold">Contact Us</h1>
       <p className="mt-3 text-muted-foreground">
         Dhaka, Bangladesh · support@ponno-bazar.example · +880 1234-567890
       </p>

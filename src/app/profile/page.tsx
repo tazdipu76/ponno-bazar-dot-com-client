@@ -37,7 +37,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-extrabold tracking-tight">
+      <h1 className="text-fluid-h1 font-extrabold tracking-tight">
         Profile Settings
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">

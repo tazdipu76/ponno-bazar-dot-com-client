@@ -12,7 +12,7 @@ export default async function CategoriesPage() {
   } catch {}
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <h1 className="text-3xl font-extrabold">Categories</h1>
+      <h1 className="text-fluid-h1 font-extrabold">Categories</h1>
       <p className="mt-2 text-muted-foreground">Browse listings by category.</p>
       {cats.length ? (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

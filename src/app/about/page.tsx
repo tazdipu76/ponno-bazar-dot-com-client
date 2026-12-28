@@ -11,7 +11,7 @@ export default function AboutPage() {
   ];
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-14 sm:px-6">
-      <h1 className="text-4xl font-extrabold">About Ponno-Bazar.com</h1>
+      <h1 className="text-fluid-h1 font-extrabold">About Ponno-Bazar.com</h1>
       <p className="mt-4 leading-relaxed text-muted-foreground">
         Ponno-Bazar.com is a community buy &amp; sell marketplace for
         Bangladesh. Anyone can create a buyer account to browse approved
