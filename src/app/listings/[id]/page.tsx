@@ -14,13 +14,15 @@ export default async function ListingDetailPage({
     .getSession({ headers: await headers() })
     .catch(() => null);
   const user = session?.user as
-    | { name?: string; role?: string; isBlocked?: boolean }
+    | { id?: string; name?: string; role?: string; isBlocked?: boolean }
     | undefined;
   return (
     <ListingDetailClient
       id={id}
       initialUser={
-        user && !user.isBlocked ? { name: user.name, role: user.role } : null
+        user && !user.isBlocked
+          ? { id: user.id, name: user.name, role: user.role }
+          : null
       }
     />
   );
