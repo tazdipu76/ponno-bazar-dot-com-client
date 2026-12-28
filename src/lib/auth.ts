@@ -189,11 +189,13 @@ export const auth = betterAuth({
   },
 
   plugins: [jwt(), nextCookies()],
-  session: {
-    cookieCache: {
-      enabled: true,
-      strategy: "jwt",
-      maxAge: 7 * 24 * 60 * 60,
-    },
-  },
+  // ROOT CAUSE of the admin→user role flip: cookieCache (jwt, 7 days) served
+  // a stale session snapshot to the client /get-session endpoint. After an
+  // admin promotion in MongoDB, SSR (disableCookieCache) correctly showed
+  // "admin", then hydration replaced it with the cached snapshot's "user"
+  // for up to 7 days. Cookie cache is therefore DISABLED: every session read
+  // (client useSession, proxy, SSR) resolves the user fresh from MongoDB, so
+  // role/sellerStatus/blocked state is always authoritative. The JWT plugin
+  // above is unaffected — Express verifies JWTs via JWKS and itself reloads
+  // the user from MongoDB on every API call.
 });
