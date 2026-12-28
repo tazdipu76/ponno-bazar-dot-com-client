@@ -134,9 +134,12 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <span>
-                Terms: buy &amp; sell responsibly; listings are moderated.
-              </span>
+              <Link href="/terms" className="hover:text-primary">
+                Terms of Use
+              </Link>
+            </li>
+            <li>
+              <span>Buy &amp; sell responsibly; listings are moderated.</span>
             </li>
           </ul>
         </div>
