@@ -30,20 +30,24 @@ export default async function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/90 backdrop-blur">
-      <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      {/* Desktop links/user menu appear at lg (1024px+); below that the
+          hamburger menu is used, so tablet widths never squeeze/overlap. */}
+      <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-[clamp(0.5rem,2vw,1.5rem)] px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 text-xl font-extrabold tracking-tight"
+          className="text-fluid-brand flex min-w-0 items-center gap-2 font-extrabold tracking-tight"
         >
-          <span className="bg-brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-white">
+          <span className="bg-brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white">
             <Store className="h-5 w-5" />
           </span>
-          Ponno<span className="text-primary">-Bazar.com</span>
+          <span className="truncate">
+            Ponno<span className="text-primary">-Bazar.com</span>
+          </span>
         </Link>
 
         <NavLinks dashboardPath={dashboard} isAuthenticated={Boolean(user)} />
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
           <DesktopUserMenu initialUser={user} dashboardPath={dashboard} />
           <MobileNavMenu initialUser={user} dashboardPath={dashboard} />
