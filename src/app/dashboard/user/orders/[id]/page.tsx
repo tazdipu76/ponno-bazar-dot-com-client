@@ -26,7 +26,7 @@ export default function OrderDetailPage() {
       .catch((e) => toast.error(e.message));
   useEffect(() => {
     void load();
-  }, [load]); // eslint-disable-line
+  }, []); // eslint-disable-line
   if (!data)
     return (
       <DashboardShell title="Order Details" links={links}>
@@ -61,6 +61,39 @@ export default function OrderDetailPage() {
     } finally {
       setBusy(false);
     }
+  };
+  const downloadReceipt = () => {
+    const w = window.open("", "_blank", "width=720,height=900");
+    if (!w) {
+      toast.error("Please allow pop-ups to download the receipt.");
+      return;
+    }
+    const esc = (s: string) =>
+      s.replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c] || c,
+      );
+    w.document.write(`<!doctype html><html><head><title>Receipt #${esc(String(o._id).slice(-8))}</title>
+      <style>body{font-family:system-ui,sans-serif;padding:2rem;color:#111}table{width:100%;border-collapse:collapse}td{padding:.4rem 0;border-bottom:1px solid #eee}td:last-child{text-align:right}</style></head>
+      <body><h1>Ponno-Bazar.com — Payment Receipt</h1>
+      <p>Order #${esc(String(o._id))}<br/>Date: ${esc(o.createdAt ? new Date(o.createdAt).toLocaleString() : "")}</p>
+      <table>
+      <tr><td>Item</td><td>${esc(o.listingTitle || "Listing")}</td></tr>
+      <tr><td>Amount paid</td><td>${esc(formatBDT(o.amount))}</td></tr>
+      <tr><td>Payment status</td><td>${esc(o.paymentStatus)}</td></tr>
+      <tr><td>Order status</td><td>${esc(o.status)}</td></tr>
+      <tr><td>Seller</td><td>${esc(data.seller?.name || o.sellerId || "")}</td></tr>
+      <tr><td>Shipping address</td><td>${esc(o.shippingAddress || "")}</td></tr>
+      </table>
+      <script>window.onload=()=>window.print()</script></body></html>`);
+    w.document.close();
   };
   const timeline = ["pending", "confirmed", "shipped", "delivered"];
   return (
@@ -131,13 +164,19 @@ export default function OrderDetailPage() {
             Your review: {data.review.rating}★ — {data.review.comment}
           </p>
         )}
-        <Button
-          variant="outline"
-          className="mt-5"
-          onClick={() => router.push("/dashboard/user/orders")}
-        >
-          Back to My Orders
-        </Button>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {o.paymentStatus === "paid" && (
+            <Button variant="outline" onClick={downloadReceipt}>
+              Download Receipt (PDF)
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => router.push("/dashboard/user/orders")}
+          >
+            Back to My Orders
+          </Button>
+        </div>
       </div>
     </DashboardShell>
   );

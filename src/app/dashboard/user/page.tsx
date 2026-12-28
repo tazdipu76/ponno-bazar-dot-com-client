@@ -12,6 +12,7 @@ const links = [
   { href: "/dashboard/user/orders", label: "My Orders" },
   { href: "/dashboard/user/wishlist", label: "Wishlist" },
   { href: "/dashboard/user/reviews", label: "My Reviews" },
+  { href: "/dashboard/user/notifications", label: "Notifications" },
   { href: "/become-seller", label: "Become a Seller" },
   { href: "/profile", label: "Profile Settings" },
 ];
@@ -78,6 +79,29 @@ export default function UserDashboardPage() {
                     <StatusBadge status={o.paymentStatus} />
                   </span>
                 </Link>
+              ))}
+            </div>
+          )}
+          <h2 className="mt-8 text-lg font-bold">Recent Reviews</h2>
+          {!data.recentReviews?.length ? (
+            <p className="mt-3 text-muted-foreground">
+              No reviews submitted yet.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-3">
+              {data.recentReviews.map((r) => (
+                <article
+                  key={r._id}
+                  className="rounded-2xl border bg-card p-4 shadow-sm"
+                >
+                  <p className="font-bold">
+                    {"★".repeat(r.rating)}
+                    <span className="text-muted-foreground">
+                      {"☆".repeat(Math.max(0, 5 - r.rating))}
+                    </span>
+                  </p>
+                  {r.comment && <p className="mt-1 text-sm">{r.comment}</p>}
+                </article>
               ))}
             </div>
           )}
