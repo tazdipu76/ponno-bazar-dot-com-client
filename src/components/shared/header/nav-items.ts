@@ -1,8 +1,12 @@
 export type NavUser = {
+  id?: string | null;
   name?: string | null;
   email?: string | null;
   image?: string | null;
   role?: string | null;
+  sellerStatus?: string | null;
+  isBlocked?: boolean | null;
+  isBanned?: boolean | null;
 };
 
 export const PUBLIC_NAV_LINKS = [
