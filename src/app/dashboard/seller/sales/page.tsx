@@ -21,11 +21,21 @@ export default function SalesPage() {
       .catch((e) => toast.error(e.message));
   useEffect(() => {
     void load();
-  }, [load]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const ship = async (id: string) => {
     try {
       await apiFetch(`/api/seller/sales/${id}/ship`, { method: "PATCH" });
       toast.success("Marked as shipped");
+      void load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
+  const deliver = async (id: string) => {
+    try {
+      await apiFetch(`/api/seller/sales/${id}/deliver`, { method: "PATCH" });
+      toast.success("Marked as delivered");
       void load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
@@ -57,6 +67,15 @@ export default function SalesPage() {
                 {o.status === "confirmed" && (
                   <Button size="sm" onClick={() => void ship(o._id)}>
                     Mark Shipped
+                  </Button>
+                )}
+                {o.status === "shipped" && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void deliver(o._id)}
+                  >
+                    Mark Delivered
                   </Button>
                 )}
               </span>

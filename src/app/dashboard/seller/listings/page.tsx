@@ -32,7 +32,25 @@ export default function MyListingsPage() {
       .catch((e) => toast.error(e.message));
   useEffect(() => {
     void load();
-  }, [load]);
+  }, []);
+  const toggleFeature = async (i: Listing) => {
+    const form = new FormData();
+    form.append("isFeatured", String(!i.isFeatured));
+    try {
+      await apiFetch(`/api/listings/mine/${i._id}`, {
+        method: "PATCH",
+        body: form,
+      });
+      toast.success(
+        i.isFeatured
+          ? "Removed from featured"
+          : "Listing promoted — now featured",
+      );
+      void load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    }
+  };
   const del = async () => {
     if (!pendingDelete) return;
     try {
@@ -82,6 +100,13 @@ export default function MyListingsPage() {
                 </span>
               </span>
               <StatusBadge status={i.status} />
+              <button
+                type="button"
+                onClick={() => void toggleFeature(i)}
+                className="rounded-md border px-2.5 py-1 text-xs font-semibold hover:bg-muted"
+              >
+                {i.isFeatured ? "Unfeature" : "Promote"}
+              </button>
               <Link
                 href={`/dashboard/seller/listings/${i._id}/edit`}
                 className="rounded-md border px-2.5 py-1 text-xs font-semibold hover:bg-muted"
