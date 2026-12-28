@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { PUBLIC_NAV_LINKS } from "./nav-items";
 
 type NavLinksProps = {
@@ -10,22 +13,22 @@ export default function NavLinks({
   dashboardPath,
   isAuthenticated,
 }: NavLinksProps) {
+  const pathname = usePathname();
+  const linkClass = (href: string) =>
+    `whitespace-nowrap rounded-lg px-1 py-2 text-sm font-medium transition-colors hover:text-primary ${
+      pathname === href || (href !== "/" && pathname.startsWith(`${href}/`))
+        ? "text-primary"
+        : ""
+    }`;
   return (
     <div className="hidden items-center gap-6 md:flex">
       {PUBLIC_NAV_LINKS.map((item) => (
-        <Link
-          key={item.href}
-          href={item.href}
-          className="text-sm font-medium hover:text-primary"
-        >
+        <Link key={item.href} href={item.href} className={linkClass(item.href)}>
           {item.label}
         </Link>
       ))}
       {isAuthenticated && (
-        <Link
-          href={dashboardPath}
-          className="text-sm font-medium hover:text-primary"
-        >
+        <Link href={dashboardPath} className={linkClass(dashboardPath)}>
           Dashboard
         </Link>
       )}
