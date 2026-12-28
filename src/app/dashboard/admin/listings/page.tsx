@@ -3,6 +3,16 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import AdminShell from "@/components/AdminShell";
 import { StatusBadge } from "@/components/DashboardShell";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, formatBDT, jsonInit, type Listing } from "@/lib/api";
@@ -10,37 +20,90 @@ import { apiFetch, formatBDT, jsonInit, type Listing } from "@/lib/api";
 export default function AdminListingsPage() {
   const [items, setItems] = useState<Listing[]>([]);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Listing | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [sellerFilter, setSellerFilter] = useState("");
+  // Deep-link from Admin Sellers ("Listings" drill-down): ?sellerId=...
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("sellerId");
+    if (v) setSellerFilter(v);
+  }, []);
+  // Debounce search input: one request per pause, not one per keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    return () => clearTimeout(t);
+  }, [search]);
   const load = () => {
     const qs = new URLSearchParams({ limit: "50" });
-    if (search) qs.set("search", search);
+    if (debouncedSearch) qs.set("search", debouncedSearch);
     if (status !== "all") qs.set("status", status);
+    if (sellerFilter) qs.set("sellerId", sellerFilter);
+    setLoading(true);
     apiFetch<{ listings: Listing[] }>(`/api/listings/admin/all?${qs}`)
-      .then((d) => setItems(d.listings))
-      .catch((e) => toast.error(e.message));
+      .then((d) => {
+        setItems(d.listings);
+        setError("");
+      })
+      .catch((e) => {
+        setError(e instanceof Error ? e.message : "Failed to load listings");
+        toast.error(e.message);
+      })
+      .finally(() => setLoading(false));
   };
-  useEffect(load, [status, search]); // eslint-disable-line
+  useEffect(load, [status, debouncedSearch, sellerFilter]); // eslint-disable-line
   const patch = async (
     id: string,
     body: Record<string, unknown>,
     msg: string,
   ) => {
+    setBusyId(id);
     try {
-      await apiFetch(`/api/listings/admin/${id}`, jsonInit("PATCH", body));
+      const data = await apiFetch<{ listing?: Listing }>(
+        `/api/listings/admin/${id}`,
+        jsonInit("PATCH", body),
+      );
       toast.success(msg);
-      load();
+      // Update immediately from the authoritative backend listing (fallback:
+      // merge the requested fields) so the badge/button reflect real status
+      // without a reload. When a status filter is active, refetch instead.
+      if (status === "all") {
+        setItems((prev) =>
+          prev.map((i) =>
+            i._id === id ? { ...i, ...body, ...(data.listing ?? {}) } : i,
+          ),
+        );
+      } else {
+        load();
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setBusyId(null);
     }
   };
-  const del = async (id: string) => {
-    if (!window.confirm("Delete this listing?")) return;
+  // ShadCN AlertDialog confirm flow: the Delete button only selects the
+  // listing; the actual DELETE runs from the dialog's action button.
+  // Duplicate submissions are blocked while `deleting`; on failure the
+  // dialog stays open so the admin can retry or cancel.
+  const del = async () => {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
     try {
-      await apiFetch(`/api/listings/admin/${id}`, { method: "DELETE" });
+      await apiFetch(`/api/listings/admin/${pendingDelete._id}`, {
+        method: "DELETE",
+      });
       toast.success("Deleted");
+      setPendingDelete(null);
       load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
+    } finally {
+      setDeleting(false);
     }
   };
   return (
@@ -52,7 +115,7 @@ export default function AdminListingsPage() {
           placeholder="Search title…"
           className="max-w-xs"
         />
-        <Button variant="outline" onClick={load}>
+        <Button variant="outline" onClick={() => setDebouncedSearch(search)}>
           Search
         </Button>
         <select
@@ -68,6 +131,36 @@ export default function AdminListingsPage() {
           ))}
         </select>
       </div>
+      {sellerFilter && (
+        <div className="mt-3 flex items-center gap-2 text-sm">
+          <span className="rounded-full bg-muted px-3 py-1 font-medium">
+            Seller: {sellerFilter.slice(-8)}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setSellerFilter("")}
+          >
+            Clear
+          </Button>
+        </div>
+      )}
+      {error && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-destructive">
+          <span className="flex-1">{error}</span>
+          <Button size="sm" variant="outline" onClick={load} disabled={loading}>
+            Retry
+          </Button>
+        </div>
+      )}
+      {loading && items.length === 0 && (
+        <p className="mt-4 text-muted-foreground">Loading listings…</p>
+      )}
+      {!loading && !error && items.length === 0 && (
+        <p className="mt-4 rounded-2xl border border-dashed bg-card p-8 text-center text-muted-foreground">
+          No listings found.
+        </p>
+      )}
       <div className="mt-4 space-y-2">
         {items.map((i) => (
           <article
@@ -87,27 +180,34 @@ export default function AdminListingsPage() {
               </span>
             )}
             <span className="flex flex-wrap gap-1.5">
+              {(i.status === "pending" || i.status === "rejected") && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busyId === i._id}
+                  onClick={() =>
+                    void patch(i._id, { status: "approved" }, "Approved")
+                  }
+                >
+                  {busyId === i._id ? "Saving…" : "Approve"}
+                </Button>
+              )}
+              {i.status !== "rejected" && i.status !== "sold" && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={busyId === i._id}
+                  onClick={() =>
+                    void patch(i._id, { status: "rejected" }, "Rejected")
+                  }
+                >
+                  Reject
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() =>
-                  void patch(i._id, { status: "approved" }, "Approved")
-                }
-              >
-                Approve
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  void patch(i._id, { status: "rejected" }, "Rejected")
-                }
-              >
-                Reject
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
+                disabled={busyId === i._id}
                 onClick={() =>
                   void patch(
                     i._id,
@@ -121,7 +221,8 @@ export default function AdminListingsPage() {
               <Button
                 size="sm"
                 variant="destructive"
-                onClick={() => void del(i._id)}
+                disabled={busyId === i._id || deleting}
+                onClick={() => setPendingDelete(i)}
               >
                 Delete
               </Button>
@@ -129,6 +230,30 @@ export default function AdminListingsPage() {
           </article>
         ))}
       </div>
+
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open && !deleting) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Listing?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete
+              {pendingDelete ? ` "${pendingDelete.title}"` : " this listing"}?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void del()} disabled={deleting}>
+              {deleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminShell>
   );
 }
