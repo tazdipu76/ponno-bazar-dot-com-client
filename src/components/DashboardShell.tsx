@@ -72,7 +72,7 @@ export default function DashboardShell({
 }) {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[240px_1fr] lg:px-8">
-      <aside className="lg:sticky lg:top-8 lg:self-start">
+      <aside className="lg:sticky lg:top-20 lg:self-start">
         <h1 className="text-2xl font-extrabold tracking-tight break-words">
           {title}
         </h1>

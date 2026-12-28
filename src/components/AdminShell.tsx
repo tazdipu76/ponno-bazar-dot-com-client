@@ -74,7 +74,7 @@ export default function AdminShell({
 
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_1fr] lg:px-8">
-      <aside className="rounded-3xl border border-border bg-card p-3 shadow-sm lg:sticky lg:top-6 lg:flex lg:h-[calc(100vh-3rem)] lg:flex-col lg:min-h-[400px]">
+      <aside className="rounded-3xl border border-border bg-card p-3 shadow-sm lg:sticky lg:top-20 lg:flex lg:h-[calc(100dvh-6.5rem)] lg:flex-col lg:min-h-[400px]">
         {/* Navigation Links */}
         <nav className="grid grid-cols-2 gap-1.5 min-[480px]:grid-cols-3 lg:flex lg:flex-col lg:overflow-visible">
           {LINKS.map(({ href, label, icon: Icon }) => {
