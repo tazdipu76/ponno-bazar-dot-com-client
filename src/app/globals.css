@@ -225,6 +225,9 @@
     @apply font-sans;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+    /* Stop mobile browsers inflating text (breaks layouts at zoom/small widths). */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -332,6 +335,35 @@
   /* Reusable Section Spacing */
   .section-padding {
     @apply px-4 py-16 sm:px-6 lg:px-8 lg:py-20;
+  }
+
+  /* ===== Fluid responsive helpers (rem/clamp based; zoom-safe) =====
+     Headline sizes scale with the viewport instead of jumping at fixed
+     breakpoints, so 75-200% browser zoom and small screens stay balanced. */
+  .text-fluid-hero {
+    font-size: clamp(2rem, 1.35rem + 3.25vw, 3.75rem);
+    line-height: 1.08;
+  }
+  .text-fluid-h1 {
+    font-size: clamp(1.75rem, 1.2rem + 2.5vw, 2.5rem);
+    line-height: 1.15;
+  }
+  .text-fluid-h2 {
+    font-size: clamp(1.5rem, 1.15rem + 1.75vw, 2rem);
+    line-height: 1.2;
+  }
+  .text-fluid-brand {
+    font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.35rem);
+    line-height: 1.2;
+  }
+  .section-pad-fluid {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    padding-inline: clamp(1rem, 4vw, 2rem);
+  }
+  /* Page gutter container: full width minus gutters, capped at 80rem */
+  .container-fluid-x {
+    width: min(100% - 2rem, 80rem);
+    margin-inline: auto;
   }
 }
 

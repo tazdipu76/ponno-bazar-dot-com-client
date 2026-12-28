@@ -31,7 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <Footer />
         <AiAssistant />
-        <Toaster position="top-right" toastOptions={{ duration: 3500 }} />
+        <Toaster
+          position="top-right"
+          containerStyle={{ maxWidth: "min(24rem, calc(100vw - 2rem))" }}
+          toastOptions={{ duration: 3500 }}
+        />
       </body>
     </html>
   );
