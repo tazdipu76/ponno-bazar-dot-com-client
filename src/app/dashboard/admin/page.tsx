@@ -3,22 +3,35 @@ import { useEffect, useState } from "react";
 import AdminShell from "@/components/AdminShell";
 import { StatCard } from "@/components/DashboardShell";
 import SimpleBarChart from "@/components/SimpleBarChart";
+import { Button } from "@/components/ui/button";
 import { type AdminOverview, apiFetch, formatBDT } from "@/lib/api";
 
 export default function AdminOverviewPage() {
   const [ov, setOv] = useState<AdminOverview | null>(null);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [loading, setLoading] = useState(true);
+  const load = () => {
+    setLoading(true);
     apiFetch<AdminOverview>("/api/analytics/admin")
-      .then(setOv)
-      .catch((e) => setError(e.message));
-  }, []);
+      .then((d) => {
+        setOv(d);
+        setError("");
+      })
+      .catch((e) =>
+        setError(e instanceof Error ? e.message : "Failed to load overview"),
+      )
+      .finally(() => setLoading(false));
+  };
+  useEffect(load, []); // eslint-disable-line
   return (
     <AdminShell title="Overview">
       {error ? (
-        <p className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-destructive">
-          {error}
-        </p>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-destructive">
+          <span className="flex-1">{error}</span>
+          <Button size="sm" variant="outline" onClick={load} disabled={loading}>
+            Retry
+          </Button>
+        </div>
       ) : !ov ? (
         <p>Loading…</p>
       ) : (
