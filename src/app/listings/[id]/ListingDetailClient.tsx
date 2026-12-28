@@ -1,5 +1,5 @@
 "use client";
-import { Heart, MapPin, Star } from "lucide-react";
+import { Heart, MapPin, MessageCircle, Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -24,21 +24,180 @@ interface Review {
   rating: number;
   comment?: string;
 }
+interface ListingMessage {
+  _id: string;
+  buyerId: string;
+  senderId: string;
+  senderRole: "buyer" | "seller";
+  body: string;
+  createdAt?: string;
+}
+
+// Buyer↔seller conversation for this listing (participants only, backend
+// enforced; refreshed by polling while the detail page is open).
+function ListingMessages({
+  listingId,
+  currentUserId,
+  isOwn,
+}: {
+  listingId: string;
+  currentUserId: string;
+  isOwn: boolean;
+}) {
+  const [thread, setThread] = useState<ListingMessage[]>([]);
+  const [threads, setThreads] = useState<ListingMessage[]>([]);
+  const [buyerId, setBuyerId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      if (isOwn && !buyerId) {
+        const d = await apiFetch<{ threads: ListingMessage[] }>(
+          `/api/listings/${listingId}/messages`,
+        );
+        setThreads(d.threads || []);
+        const first = d.threads?.[0];
+        if (first) setBuyerId(first.buyerId);
+        return;
+      }
+      const qs = isOwn && buyerId ? `?buyerId=${buyerId}` : "";
+      const d = await apiFetch<{ messages: ListingMessage[] }>(
+        `/api/listings/${listingId}/messages${qs}`,
+      );
+      setThread(d.messages || []);
+    } catch {
+      // Panel is supplementary; failures stay silent here.
+    }
+  }, [listingId, isOwn, buyerId]);
+
+  useEffect(() => {
+    if (!open) return;
+    void load();
+    const t = setInterval(() => void load(), 15000);
+    return () => clearInterval(t);
+  }, [open, load]);
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const body = draft.trim();
+    if (!body || sending) return;
+    setSending(true);
+    try {
+      const d = await apiFetch<{ message: ListingMessage }>(
+        `/api/listings/${listingId}/messages`,
+        jsonInit("POST", { body, buyerId: isOwn ? buyerId : undefined }),
+      );
+      setThread((prev) => [...prev, d.message]);
+      setDraft("");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to send message",
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="mt-4 rounded-2xl border bg-card p-4 shadow-sm">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-2 text-sm font-semibold"
+        aria-expanded={open}
+      >
+        <MessageCircle className="h-4 w-4" />
+        {isOwn ? "Buyer messages" : "Message the seller"}
+      </button>
+      {open && (
+        <div className="mt-3 space-y-3">
+          {isOwn && threads.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {[...new Map(threads.map((t) => [t.buyerId, t])).values()].map(
+                (t) => (
+                  <button
+                    key={t.buyerId}
+                    type="button"
+                    onClick={() => setBuyerId(t.buyerId)}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                      buyerId === t.buyerId
+                        ? "bg-primary text-primary-foreground"
+                        : "hover:bg-muted"
+                    }`}
+                  >
+                    Buyer {t.buyerId.slice(-6)}
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          <div className="max-h-64 space-y-2 overflow-y-auto">
+            {thread.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {isOwn
+                  ? "No buyer messages yet."
+                  : "No messages yet — say hello to the seller."}
+              </p>
+            ) : (
+              thread.map((m) => (
+                <div
+                  key={m._id}
+                  className={
+                    m.senderId === currentUserId ? "flex justify-end" : "flex"
+                  }
+                >
+                  <p
+                    className={`max-w-[85%] whitespace-pre-wrap rounded-xl p-3 text-sm ${
+                      m.senderId === currentUserId
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted"
+                    }`}
+                  >
+                    {m.body}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+          <form onSubmit={send} className="flex gap-2">
+            <Input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Write a message…"
+              className="min-w-0 flex-1 h-10"
+              maxLength={1000}
+            />
+            <Button
+              type="submit"
+              disabled={sending || !draft.trim()}
+              className="shrink-0"
+            >
+              {sending ? "Sending…" : "Send"}
+            </Button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function ListingDetailClient({
   id,
   initialUser = null,
 }: {
   id: string;
-  initialUser?: { name?: string; role?: string } | null;
+  initialUser?: { id?: string; name?: string; role?: string } | null;
 }) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const clientUser = session?.user as
-    | { role?: string; name?: string }
+    | { id?: string; role?: string; name?: string }
     | undefined;
   const user = initialUser ?? clientUser;
   const signedIn = Boolean(user);
+  const currentUserId = user?.id ? String(user.id) : null;
   const [item, setItem] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -76,14 +235,22 @@ export default function ListingDetailClient({
     };
   }, [id, loadReviews]);
 
+  const isOwnProduct = Boolean(
+    currentUserId && item?.sellerId && String(item.sellerId) === currentUserId,
+  );
+
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn || isOwnProduct) return;
     apiFetch<{ wishlist: string[] }>("/api/wishlist")
       .then((b) => setIsWish((b.wishlist || []).includes(id)))
       .catch(() => {});
-  }, [id, signedIn]);
+  }, [id, signedIn, isOwnProduct]);
 
   const toggleWish = async () => {
+    if (isOwnProduct) {
+      toast.error("You cannot add your own product to your wishlist.");
+      return;
+    }
     try {
       const b = await apiFetch<{ isWishlist: boolean }>(`/api/wishlist/${id}`, {
         method: "POST",
@@ -176,12 +343,21 @@ export default function ListingDetailClient({
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">
             {item.categoryName || "General"} · {item.condition}
           </p>
-          <h1 className="mt-1 break-words text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="mt-1 break-words text-fluid-h1 font-extrabold tracking-tight">
             {item.title}
           </h1>
           <p className="mt-3 flex flex-wrap items-center gap-2 text-muted-foreground">
             <MapPin className="h-4 w-4" /> {item.location} • by{" "}
             {item.sellerName || "Seller"}
+            {reviews.length > 0 && (
+              <span className="inline-flex items-center gap-1 font-medium text-foreground">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                {(
+                  reviews.reduce((s, r) => s + r.rating, 0) / reviews.length
+                ).toFixed(1)}{" "}
+                ({reviews.length} review{reviews.length === 1 ? "" : "s"})
+              </span>
+            )}
           </p>
           <p className="mt-4 text-3xl font-extrabold text-primary">
             {formatBDT(item.price)}
@@ -189,17 +365,30 @@ export default function ListingDetailClient({
           <p className="mt-4 leading-relaxed text-muted-foreground">
             {item.description}
           </p>
-          {signedIn && (
-            <button
-              type="button"
-              onClick={() => void toggleWish()}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted"
-            >
-              <Heart
-                className={`h-4 w-4 ${isWish ? "fill-red-500 text-red-500" : ""}`}
-              />
-              {isWish ? "Saved to wishlist" : "Add to wishlist"}
-            </button>
+          {signedIn &&
+            (isOwnProduct ? (
+              <p className="mt-4 text-sm text-muted-foreground">
+                This is your listing — you cannot add your own product to your
+                wishlist.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void toggleWish()}
+                className="mt-4 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-muted"
+              >
+                <Heart
+                  className={`h-4 w-4 ${isWish ? "fill-red-500 text-red-500" : ""}`}
+                />
+                {isWish ? "Saved to wishlist" : "Add to wishlist"}
+              </button>
+            ))}
+          {signedIn && currentUserId && (
+            <ListingMessages
+              listingId={item._id}
+              currentUserId={currentUserId}
+              isOwn={isOwnProduct}
+            />
           )}
           {signedIn ? (
             <form
