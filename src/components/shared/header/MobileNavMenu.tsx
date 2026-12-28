@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { dashboardPathForRole } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import HeaderSearch from "./HeaderSearch";
 import { type NavUser, PUBLIC_NAV_LINKS } from "./nav-items";
 import { useNavUser } from "./useNavUser";
 
@@ -98,6 +99,9 @@ export default function MobileNavMenu({
           className="absolute left-0 top-full max-h-[calc(100dvh-4rem)] w-full overflow-y-auto border-t bg-background px-4 py-3 shadow-lg lg:hidden"
         >
           <div className="flex flex-col gap-1 text-base font-medium sm:text-sm">
+            <div className="px-1 pb-2 md:hidden">
+              <HeaderSearch />
+            </div>
             {PUBLIC_NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
@@ -143,6 +147,22 @@ export default function MobileNavMenu({
                 >
                   Dashboard
                 </Link>
+                <Link
+                  href="/dashboard/user/orders"
+                  onClick={() => setMobileOpen(false)}
+                  className={linkClass("/dashboard/user/orders")}
+                >
+                  My Orders
+                </Link>
+                {user.role === "seller" && (
+                  <Link
+                    href="/dashboard/seller/listings"
+                    onClick={() => setMobileOpen(false)}
+                    className={linkClass("/dashboard/seller/listings")}
+                  >
+                    My Listings
+                  </Link>
+                )}
                 <Link
                   href="/profile"
                   onClick={() => setMobileOpen(false)}
