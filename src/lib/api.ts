@@ -85,10 +85,29 @@ export interface Paginated<T> {
   totalPages: number;
 }
 
-export async function apiFetch<T>(
+export type ApiError = Error & { status?: number; retryAfterMs?: number };
+
+// In-flight GET deduplication: concurrent identical GETs (StrictMode double
+// effects, multiple components) share one network request.
+const inFlightGets = new Map<string, Promise<unknown>>();
+// 429 cooldown guard: while the server asks us to back off, new requests
+// fail fast locally instead of hammering the API (and burning more quota).
+let rateLimitedUntil = 0;
+
+function parseRetryAfterMs(header: string | null): number {
+  if (!header) return 1000;
+  const secs = Number(header);
+  if (Number.isFinite(secs)) return Math.max(1000, secs * 1000);
+  const when = Date.parse(header);
+  return Number.isFinite(when) ? Math.max(1000, when - Date.now()) : 1000;
+}
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchOnce<T>(
   path: string,
-  init: RequestInit = {},
-  withAuth = true,
+  init: RequestInit,
+  withAuth: boolean,
+  attempt: number,
 ): Promise<T> {
   const headers = new Headers(init.headers);
   if (withAuth) {
@@ -106,11 +125,58 @@ export async function apiFetch<T>(
     error?: string;
     message?: string;
   };
-  if (!res.ok)
-    throw new Error(
+  if (res.status === 429) {
+    const retryAfterMs = parseRetryAfterMs(res.headers.get("retry-after"));
+    rateLimitedUntil = Date.now() + retryAfterMs;
+    const method = (init.method || "GET").toUpperCase();
+    // One bounded retry for idempotent GETs after a short capped wait.
+    // Permanent errors (401/403/404) and mutations are never retried.
+    if (method === "GET" && attempt === 0) {
+      await sleep(Math.min(retryAfterMs, 2500));
+      if (Date.now() >= rateLimitedUntil) rateLimitedUntil = 0;
+      return fetchOnce<T>(path, init, withAuth, attempt + 1);
+    }
+    const err = new Error(
+      `Too many requests. Please wait ${Math.ceil(retryAfterMs / 1000)}s and try again.`,
+    ) as ApiError;
+    err.status = 429;
+    err.retryAfterMs = retryAfterMs;
+    throw err;
+  }
+  if (!res.ok) {
+    const err = new Error(
       data?.error || data?.message || `Request failed (${res.status})`,
-    );
+    ) as ApiError;
+    err.status = res.status;
+    throw err;
+  }
   return data;
+}
+
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+  withAuth = true,
+): Promise<T> {
+  if (Date.now() < rateLimitedUntil) {
+    const waitS = Math.ceil((rateLimitedUntil - Date.now()) / 1000);
+    const err = new Error(
+      `Too many requests. Please wait ${waitS}s and try again.`,
+    ) as ApiError;
+    err.status = 429;
+    throw err;
+  }
+  const method = (init.method || "GET").toUpperCase();
+  if (method === "GET" && !init.body) {
+    const existing = inFlightGets.get(path);
+    if (existing) return existing as Promise<T>;
+    const p = fetchOnce<T>(path, init, withAuth, 0).finally(() =>
+      inFlightGets.delete(path),
+    );
+    inFlightGets.set(path, p);
+    return p;
+  }
+  return fetchOnce<T>(path, init, withAuth, 0);
 }
 export const jsonInit = (method: string, body: unknown): RequestInit => ({
   method,
@@ -146,6 +212,7 @@ export interface SellerStats {
   totalOrders: number;
   totalRevenue: number;
   pendingShipments: number;
+  recentOrders?: Order[];
 }
 export interface UserAnalytics {
   totalOrders: number;
