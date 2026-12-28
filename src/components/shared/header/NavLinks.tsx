@@ -21,7 +21,7 @@ export default function NavLinks({
         : ""
     }`;
   return (
-    <div className="hidden items-center gap-6 md:flex">
+    <div className="hidden min-w-0 items-center gap-[clamp(1rem,2.5vw,2rem)] lg:flex">
       {PUBLIC_NAV_LINKS.map((item) => (
         <Link key={item.href} href={item.href} className={linkClass(item.href)}>
           {item.label}
