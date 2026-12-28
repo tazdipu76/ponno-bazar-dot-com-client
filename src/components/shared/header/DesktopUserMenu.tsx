@@ -45,8 +45,15 @@ export default function DesktopUserMenu({
         setOpen(false);
       }
     };
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, []);
 
   const logout = async () => {
@@ -59,7 +66,7 @@ export default function DesktopUserMenu({
 
   if (!user) {
     return (
-      <div className="hidden items-center gap-2 md:flex">
+      <div className="hidden items-center gap-2 lg:flex">
         <Link
           href="/login"
           className="rounded-lg px-3 py-2 text-sm font-semibold hover:bg-muted"
@@ -77,9 +84,11 @@ export default function DesktopUserMenu({
   }
 
   return (
-    <div className="relative hidden md:block" ref={dropdownRef}>
+    <div className="relative hidden lg:block" ref={dropdownRef}>
       <button
         type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="flex items-center gap-2 rounded-full border bg-background py-1 pl-1 pr-2 hover:bg-muted"
       >
