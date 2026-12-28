@@ -361,7 +361,7 @@ const SignUpForm = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+              <div className="grid grid-cols-1 gap-x-3 gap-y-2 min-[420px]:grid-cols-2">
                 {passwordChecks.map((check) => (
                   <div key={check.label} className="flex items-center gap-1.5">
                     <span
