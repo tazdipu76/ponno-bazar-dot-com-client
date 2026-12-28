@@ -16,6 +16,30 @@ Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Better Auth (MongoD
 ## Auth
 Better Auth runs in Next.js. `authClient.token()` JWT is sent as Bearer to Express (`src/lib/api.ts`); server components use `getServerHeaders()` (`src/lib/server-api.ts`). `src/proxy.ts` gates dashboards by role (sellers may also enter buyer area); backend authorization is authoritative.
 
+## Live Site
+- Client: TBD (Vercel) — set `NEXT_PUBLIC_API_URL` to the deployed API URL before building.
+- Server: TBD (Vercel) — see server README.
+
+## Test Credentials
+Create accounts via `/signup` on the live site, or promote via the Admin dashboard:
+| Role | How to obtain |
+|------|---------------|
+| Admin | Create account at `/signup` → promote to `admin` in MongoDB `user` collection, or via Admin → Users → Promote (only admins can access `/dashboard/admin`) |
+| User (Buyer) | Create account at `/signup` selecting "Buy" — active immediately |
+| Seller | Create account at `/signup` selecting "Sell" (status `pending`) → Admin approves at `/dashboard/admin/sellers` → status becomes `approved` |
+
+## Live Site
+- Client: https://ponno-bazar-dot-com-client.vercel.app
+- Server: https://ponno-bazar-dot-com-server.vercel.app
+
+## Test Credentials
+Create accounts via `/signup` on the live site:
+| Role | How to obtain |
+|------|---------------|
+| Admin | Create account at `/signup` → promote to `admin` in MongoDB `user` collection |
+| User (Buyer) | Create account at `/signup` selecting "Buy" — active immediately |
+| Seller | Create account at `/signup` selecting "Sell" (status `pending`) → Admin approves at `/dashboard/admin/sellers` |
+
 ## Setup
 ```bash
 cp .env.example .env   # BETTER_AUTH_URL, BETTER_AUTH_SECRET, MONGO_URI, DB_NAME, NEXT_PUBLIC_API_URL, optional Google/GitHub
