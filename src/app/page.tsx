@@ -114,7 +114,7 @@ export default async function Home() {
             <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               Community Buy &amp; Sell Marketplace
             </p>
-            <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 text-fluid-hero font-extrabold tracking-tight">
               Buy &amp; Sell Anything{" "}
               <span className="text-gradient">In Your Community</span>
             </h1>
@@ -151,7 +151,7 @@ export default async function Home() {
 
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
-          <h2 className="text-3xl font-extrabold tracking-tight">
+          <h2 className="text-fluid-h2 font-extrabold tracking-tight">
             Popular Categories
           </h2>
           <p className="mt-2 text-muted-foreground">
@@ -201,7 +201,7 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <Reveal>
-              <h2 className="text-3xl font-extrabold tracking-tight">
+              <h2 className="text-fluid-h2 font-extrabold tracking-tight">
                 Featured Listings
               </h2>
               <p className="mt-2 text-muted-foreground">
@@ -242,7 +242,7 @@ export default async function Home() {
       <section className="bg-secondary/60">
         <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <Reveal>
-            <h2 className="text-center text-3xl font-extrabold tracking-tight">
+            <h2 className="text-center text-fluid-h2 font-extrabold tracking-tight">
               How Ponno-Bazar Works
             </h2>
           </Reveal>
@@ -262,7 +262,7 @@ export default async function Home() {
 
       <section className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <Reveal>
-          <h2 className="text-center text-3xl font-extrabold tracking-tight">
+          <h2 className="text-center text-fluid-h2 font-extrabold tracking-tight">
             Why Choose Ponno-Bazar.com?
           </h2>
         </Reveal>
@@ -278,6 +278,52 @@ export default async function Home() {
               </div>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      <section className="bg-secondary/60">
+        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <Reveal>
+            <h2 className="text-center text-fluid-h2 font-extrabold tracking-tight">
+              What Our Community Says
+            </h2>
+          </Reveal>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                q: "Sold my old books here in two days. The admin approval and Stripe payment made the whole process feel safe.",
+                n: "Nusrat J.",
+                r: "Seller · Dhaka",
+              },
+              {
+                q: "Found a like-new washing machine near my area at half the shop price — exactly as described by the seller.",
+                n: "Tanvir H.",
+                r: "Buyer · Chattogram",
+              },
+              {
+                q: "The AI assistant helped me find a used phone within my budget in seconds. Reviews from buyers sealed the deal.",
+                n: "Sharmin A.",
+                r: "Buyer · Sylhet",
+              },
+            ].map((t, i) => (
+              <Reveal key={t.n} delay={i * 0.08}>
+                <figure className="h-full rounded-2xl border bg-card p-6 shadow-sm">
+                  <span role="img" aria-label="5 star rating">
+                    ★★★★★
+                  </span>
+                  <blockquote className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    “{t.q}”
+                  </blockquote>
+                  <figcaption className="mt-4">
+                    <span className="block font-bold">{t.n}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {t.r}
+                    </span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
     </div>
