@@ -1,7 +1,14 @@
 // biome-ignore-all lint/correctness/useExhaustiveDependencies: avatar reset effect intentionally keyed on url/email
 "use client";
 
-import { ChevronDown, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import {
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Settings,
+  ShoppingBag,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -150,6 +157,22 @@ export default function DesktopUserMenu({
           >
             <LayoutDashboard className="h-4 w-4" /> Dashboard
           </Link>
+          <Link
+            href="/dashboard/user/orders"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"
+          >
+            <ShoppingBag className="h-4 w-4" /> My Orders
+          </Link>
+          {user.role === "seller" && (
+            <Link
+              href="/dashboard/seller/listings"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"
+            >
+              <Package className="h-4 w-4" /> My Listings
+            </Link>
+          )}
           <Link
             href="/profile"
             onClick={() => setOpen(false)}
