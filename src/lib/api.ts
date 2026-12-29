@@ -245,10 +245,12 @@ export interface PaymentRecord {
   _id: string;
   orderId: string;
   transactionId?: string;
+  stripeSessionId?: string;
   amount: number;
   method?: string;
   status: string;
   buyer?: string;
+  createdAt?: string;
 }
 export interface ReviewRecord {
   _id: string;

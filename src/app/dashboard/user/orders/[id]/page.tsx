@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import DashboardShell, { StatusBadge } from "@/components/DashboardShell";
 import { Button } from "@/components/ui/button";
 import { apiFetch, formatBDT, jsonInit, type OrderDetail } from "@/lib/api";
+import { buildReceiptPdf } from "@/lib/receiptPdf";
 
 const links = [
   { href: "/dashboard/user", label: "Overview" },
@@ -20,6 +21,7 @@ export default function OrderDetailPage() {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState(false);
   const load = () =>
     apiFetch<OrderDetail>(`/api/orders/my/${id}`)
       .then(setData)
@@ -62,38 +64,76 @@ export default function OrderDetailPage() {
       setBusy(false);
     }
   };
-  const downloadReceipt = () => {
-    const w = window.open("", "_blank", "width=720,height=900");
-    if (!w) {
-      toast.error("Please allow pop-ups to download the receipt.");
-      return;
-    }
-    const esc = (s: string) =>
-      s.replace(
-        /[&<>"']/g,
-        (c) =>
-          ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;",
-          })[c] || c,
+  const downloadReceipt = async () => {
+    if (receiptBusy) return;
+    setReceiptBusy(true);
+    try {
+      // Re-fetch through the authenticated, buyer-ownership-checked
+      // endpoint so the receipt always reflects the stored payment.
+      const fresh = await apiFetch<OrderDetail>(`/api/orders/my/${id}`);
+      const fo = fresh.order;
+      if (!fo || fo.paymentStatus !== "paid") {
+        toast.error("A receipt is available only for paid orders.");
+        return;
+      }
+      const pay = fresh.payment;
+      const blob = buildReceiptPdf([
+        { label: "Order", value: String(fo._id) },
+        {
+          label: "Date",
+          value: fo.createdAt
+            ? new Date(fo.createdAt).toLocaleString()
+            : pay?.createdAt
+              ? new Date(pay.createdAt).toLocaleString()
+              : "",
+        },
+        { label: "Item", value: fo.listingTitle || "Listing" },
+        { label: "Amount paid", value: formatBDT(pay?.amount ?? fo.amount) },
+        { label: "Payment status", value: fo.paymentStatus },
+        ...(pay?.transactionId || pay?.stripeSessionId
+          ? [
+              {
+                label: "Transaction ID",
+                value: String(pay.transactionId || pay.stripeSessionId),
+              },
+            ]
+          : []),
+        ...(pay?.method
+          ? [{ label: "Payment method", value: String(pay.method) }]
+          : []),
+        { label: "Order status", value: fo.status },
+        {
+          label: "Seller",
+          value: fresh.seller?.name || fo.sellerId || "",
+        },
+        { label: "Shipping address", value: fo.shippingAddress || "" },
+      ]);
+      if (!blob.size || !blob.type.includes("pdf")) {
+        throw new Error("Could not generate the receipt. Please try again.");
+      }
+      // Direct Blob download - no popup window, so popup blockers
+      // cannot interfere.
+      const url = URL.createObjectURL(blob);
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ponno-bazar-payment-receipt-${String(fo._id).slice(-8)}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      toast.success("Receipt downloaded.");
+    } catch (e) {
+      toast.error(
+        e instanceof Error
+          ? e.message
+          : "Could not download the receipt. Please try again.",
       );
-    w.document.write(`<!doctype html><html><head><title>Receipt #${esc(String(o._id).slice(-8))}</title>
-      <style>body{font-family:system-ui,sans-serif;padding:2rem;color:#111}table{width:100%;border-collapse:collapse}td{padding:.4rem 0;border-bottom:1px solid #eee}td:last-child{text-align:right}</style></head>
-      <body><h1>Ponno-Bazar.com — Payment Receipt</h1>
-      <p>Order #${esc(String(o._id))}<br/>Date: ${esc(o.createdAt ? new Date(o.createdAt).toLocaleString() : "")}</p>
-      <table>
-      <tr><td>Item</td><td>${esc(o.listingTitle || "Listing")}</td></tr>
-      <tr><td>Amount paid</td><td>${esc(formatBDT(o.amount))}</td></tr>
-      <tr><td>Payment status</td><td>${esc(o.paymentStatus)}</td></tr>
-      <tr><td>Order status</td><td>${esc(o.status)}</td></tr>
-      <tr><td>Seller</td><td>${esc(data.seller?.name || o.sellerId || "")}</td></tr>
-      <tr><td>Shipping address</td><td>${esc(o.shippingAddress || "")}</td></tr>
-      </table>
-      <script>window.onload=()=>window.print()</script></body></html>`);
-    w.document.close();
+    } finally {
+      setReceiptBusy(false);
+    }
   };
   const timeline = ["pending", "confirmed", "shipped", "delivered"];
   return (
@@ -166,8 +206,12 @@ export default function OrderDetailPage() {
         )}
         <div className="mt-5 flex flex-wrap gap-2">
           {o.paymentStatus === "paid" && (
-            <Button variant="outline" onClick={downloadReceipt}>
-              Download Receipt (PDF)
+            <Button
+              variant="outline"
+              disabled={receiptBusy}
+              onClick={() => void downloadReceipt()}
+            >
+              {receiptBusy ? "Preparing Receipt…" : "Download Receipt (PDF)"}
             </Button>
           )}
           <Button
